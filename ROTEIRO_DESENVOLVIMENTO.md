@@ -235,9 +235,9 @@ Codigo/
 ### Fase 0 — Preparação do Ambiente e Build System (`Codigo/`)
 - **Dependências:** nenhuma (início do projeto).
 - **Tarefas:**
-  - [ ] Renomear/remover a pasta vazia `Código/` (com acento) e criar a estrutura de diretórios `Codigo/`.
-  - [ ] Criar `Codigo/CMakeLists.txt` configurando C++20 (compatível com C++17), flags `-O3 -Wall -Wextra` em modo `Release`, biblioteca central `traj_opt_core`, executável principal `gtoc_opt` e integração com `enable_testing()` / CTest.
-  - [ ] Validar configuração e build fora da árvore em `Codigo/build/`.
+  - [x] Renomear/remover a pasta vazia `Código/` (com acento) e criar a estrutura de diretórios `Codigo/`.
+  - [x] Criar `Codigo/CMakeLists.txt` configurando C++20 (compatível com C++17), flags `-O3 -Wall -Wextra` em modo `Release`, biblioteca central `traj_opt_core`, executável principal `gtoc_opt` e integração com `enable_testing()` / CTest.
+  - [x] Validar configuração e build fora da árvore em `Codigo/build/`.
 - **Critério de Aceite:** `cmake -S Codigo -B Codigo/build -DCMAKE_BUILD_TYPE=Release && cmake --build Codigo/build -j` conclui com código 0 e **zero warnings**.
 
 ### Fase 1 — Núcleo de Astrodinâmica, Parsers e Definição das Instâncias
