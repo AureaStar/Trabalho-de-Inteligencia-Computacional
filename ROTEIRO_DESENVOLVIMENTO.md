@@ -253,9 +253,9 @@ Codigo/
 ### Fase 2 — [GATE OBRIGATÓRIO] Avaliador Físico Completo e Teste de Sanidade Física
 - **Dependências:** Fase 1 concluída.
 - **Tarefas:**
-  - [ ] Implementar `Evaluator::evaluate_full` para **GTOC4 Impulsivo** (incluindo $v_{\infty,0}$, $\Delta v_k$, $m_f$, duração, limites de ToF e penalidades proporcionais) e para **GTOC11** (incluindo método cônico nos intermediários e $\Delta v_{M-1}$ no alvo final).
-  - [ ] Implementar `tests/test_sanity_physics.cpp` e registrá-lo no CTest.
-  - [ ] Validar 3 conjuntos de referência:
+  - [x] Implementar `Evaluator::evaluate_full` para **GTOC4 Impulsivo** (incluindo $v_{\infty,0}$, $\Delta v_k$, $m_f$, duração, limites de ToF e penalidades proporcionais) e para **GTOC11** (incluindo método cônico nos intermediários e $\Delta v_{M-1}$ no alvo final).
+  - [x] Implementar `tests/test_sanity_physics.cpp` e registrá-lo no CTest.
+  - [x] Validar 3 conjuntos de referência:
     1. GTOC4 com `T_GTOC4` (`chimpionship_result`): reproduzir `26.167,447 m/s` e `616,325 kg`.
     2. GTOC4 com as 50 épocas da Tabela 2 de `2508.02904v1.pdf`: confirmar $\Delta V \approx 25.210{,}4\;\text{m/s}$ e $m_f \approx 636{,}7\;\text{kg}$ (diferença residual exclusivamente pelo arredondamento a $0{,}1\;\text{dia}$ na tabela do artigo; validar também convergência à BKS exata após ajuste fino local $\le 0{,}05\;\text{d}$).
     3. GTOC11 Missões 1–10 com as épocas de `DP_result.txt` e com `T_GTOC11_multi`: reproduzir `13.944,823 m/s` (Missão 1) e todas as demais 9 missões com erro `< 0,5 m/s` (e `< 1e-2 m/s` quando usadas épocas de precisão dupla).

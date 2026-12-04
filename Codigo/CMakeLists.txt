@@ -26,6 +26,7 @@ add_library(traj_opt_core STATIC
     src/astro/conic_flyby.cpp
     src/problem/catalog.cpp
     src/problem/mission_instance.cpp
+    src/problem/evaluator.cpp
 )
 target_include_directories(traj_opt_core
     PUBLIC
@@ -70,4 +71,18 @@ if(BUILD_TESTING)
             GTOC_WORKSPACE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
     add_test(NAME test_astro_and_catalogs COMMAND test_astro_and_catalogs)
+
+    add_executable(test_sanity_physics
+        tests/test_sanity_physics.cpp
+    )
+    target_link_libraries(test_sanity_physics
+        PRIVATE
+            traj_opt_core
+            project_options
+    )
+    target_compile_definitions(test_sanity_physics
+        PRIVATE
+            GTOC_WORKSPACE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
+    )
+    add_test(NAME test_sanity_physics COMMAND test_sanity_physics)
 endif()

@@ -51,7 +51,7 @@ void calc_trans_f2x(Vec3& r1, Vec3& r2, Vec3& r3, Mat3& tm) noexcept {
         {temp_z[0], temp_z[1], temp_z[2]}
     }};
     tm = mat3_transpose(temp_tm);
-    r3 = mat3_vec_mul(tm, temp_o);
+    r3 = mat3_vec_mul(temp_tm, temp_o);
 }
 
 bool verify_f_in_c(const Vec3& rc, double r, double c) noexcept {
