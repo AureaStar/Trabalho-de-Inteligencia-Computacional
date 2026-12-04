@@ -243,11 +243,11 @@ Codigo/
 ### Fase 1 — Núcleo de Astrodinâmica, Parsers e Definição das Instâncias
 - **Dependências:** Fase 0 concluída.
 - **Tarefas:**
-  - [ ] Portar e limpar `constants.hpp`, `orbit_math.hpp`, `kepler.hpp/.cpp`, `lambert.hpp/.cpp` e `conic_flyby.hpp/.cpp` a partir de `Multi_Flyby_Dynamic_Programming/code/include` e `GTOC11_problem.cpp`.
-  - [ ] Corrigir no porte: (i) eliminar alocações `new`/`delete` em `rendezvous2flyby`/`calc_transF2X`; (ii) adicionar guarda `iter < MAX_ITER` no `while` de `find_minimum`; (iii) ignorar ramos com `flag0 != 1` ou valores não-finitos em `LambEval`; (iv) corrigir `V_Norm2(r1,3)==0 && V_Norm2(r2,3)==0`.
-  - [ ] Implementar `LambertBudget` (contador centralizado dentro da função única de resolução de arco).
-  - [ ] Implementar parsers para `GTOC4_data.txt` (pulando 2 linhas `#`, propagando asteroides com época `!= 54800.0` MJD para `54800.0` MJD) e `Candidate_Asteroids.txt` (83.453 linhas TAB).
-  - [ ] Codificar sequências fixas e janelas `[L_k, U_k]` para GTOC4 Impulsivo ($\pm 480$ d) e GTOC11 Missões 1–10 ($\pm 600$ d limitado por $T_{\max,k}$).
+  - [x] Portar e limpar `constants.hpp`, `orbit_math.hpp`, `kepler.hpp/.cpp`, `lambert.hpp/.cpp` e `conic_flyby.hpp/.cpp` a partir de `Multi_Flyby_Dynamic_Programming/code/include` e `GTOC11_problem.cpp`.
+  - [x] Corrigir no porte: (i) eliminar alocações `new`/`delete` em `rendezvous2flyby`/`calc_transF2X`; (ii) adicionar guarda `iter < MAX_ITER` no `while` de `find_minimum`; (iii) ignorar ramos com `flag0 != 1` ou valores não-finitos em `LambEval`; (iv) corrigir `V_Norm2(r1,3)==0 && V_Norm2(r2,3)==0`.
+  - [x] Implementar `LambertBudget` (contador centralizado dentro da função única de resolução de arco).
+  - [x] Implementar parsers para `GTOC4_data.txt` (pulando 2 linhas `#`, propagando asteroides com época `!= 54800.0` MJD para `54800.0` MJD) e `Candidate_Asteroids.txt` (83.453 linhas TAB).
+  - [x] Codificar sequências fixas e janelas `[L_k, U_k]` para GTOC4 Impulsivo ($\pm 480$ d) e GTOC11 Missões 1–10 ($\pm 600$ d limitado por $T_{\max,k}$).
 - **Critério de Aceite:** executável/teste auxiliar carrega exatamente 1.436 asteroides (GTOC4) e 83.453 asteroides (GTOC11), confirma que o asteroide fora da época `54800.0` é propagado corretamente, e verifica que todas as datas de referência (`T_GTOC4`, BKS Tabela 2 e `T_GTOC11_multi` / `DP_result.txt`) estão dentro de `[L_k, U_k]`.
 
 ### Fase 2 — [GATE OBRIGATÓRIO] Avaliador Físico Completo e Teste de Sanidade Física

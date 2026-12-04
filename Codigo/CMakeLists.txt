@@ -21,6 +21,11 @@ endif()
 
 add_library(traj_opt_core STATIC
     src/project_info.cpp
+    src/astro/kepler.cpp
+    src/astro/lambert.cpp
+    src/astro/conic_flyby.cpp
+    src/problem/catalog.cpp
+    src/problem/mission_instance.cpp
 )
 target_include_directories(traj_opt_core
     PUBLIC
@@ -51,4 +56,18 @@ if(BUILD_TESTING)
             project_options
     )
     add_test(NAME test_build_smoke COMMAND test_build_smoke)
+
+    add_executable(test_astro_and_catalogs
+        tests/test_astro_and_catalogs.cpp
+    )
+    target_link_libraries(test_astro_and_catalogs
+        PRIVATE
+            traj_opt_core
+            project_options
+    )
+    target_compile_definitions(test_astro_and_catalogs
+        PRIVATE
+            GTOC_WORKSPACE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
+    )
+    add_test(NAME test_astro_and_catalogs COMMAND test_astro_and_catalogs)
 endif()
