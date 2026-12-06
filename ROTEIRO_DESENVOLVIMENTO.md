@@ -275,10 +275,10 @@ Codigo/
 ### Fase 4 — Algoritmo Genético Puro (Codificação Real) e Orçamento `Max_Lamberts`
 - **Dependências:** Fase 3 concluída.
 - **Tarefas:**
-  - [ ] Implementar inicialização híbrida, Seleção por Torneio ($K = 3$), Elitismo ($N_{\text{elite}} = 2$), Crossover BLX-$\alpha$ ($P_{\text{cross}} = 0{,}85$, $\alpha = 0{,}3$) e Mutação Gaussiana adaptativa ($P_{\text{mut}} = 2/M$, $\sigma$ decrescente com o orçamento).
-  - [ ] Implementar loop evolutivo do **AG Puro** com controle de estagnação e imigração parcial (30% dos piores após 25–30 gerações sem melhora).
-  - [ ] Integrar parada rigorosa pelo contador global `Max_Lamberts` e registro de histórico (`LambertsUsados`, `BestFitness`, `BestRawDV`, `Feasible`).
-  - [ ] Criar `tests/test_budget_determinism.cpp`.
+  - [x] Implementar inicialização híbrida, Seleção por Torneio ($K = 3$), Elitismo ($N_{\text{elite}} = 2$), Crossover BLX-$\alpha$ ($P_{\text{cross}} = 0{,}85$, $\alpha = 0{,}3$) e Mutação Gaussiana adaptativa ($P_{\text{mut}} = 2/M$, $\sigma$ decrescente com o orçamento).
+  - [x] Implementar loop evolutivo do **AG Puro** com controle de estagnação e imigração parcial (30% dos piores após 25–30 gerações sem melhora).
+  - [x] Integrar parada rigorosa pelo contador global `Max_Lamberts` e registro de histórico (`LambertsUsados`, `BestFitness`, `BestRawDV`, `Feasible`).
+  - [x] Criar `tests/test_budget_determinism.cpp`.
 - **Critério de Aceite:** `test_budget_determinism` verifica: (1) `lamberts_used <= Max_Lamberts`; (2) duas execuções com a mesma seed `std::mt19937_64` produzem trajetórias idênticas bit-a-bit; (3) seeds distintas divergem; (4) `BestFitness` é monotonicamente não-crescente ao longo das gerações.
 
 ### Fase 5 — Extensão Memética (Busca Local Incremental)
