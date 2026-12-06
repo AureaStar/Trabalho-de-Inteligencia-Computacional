@@ -292,14 +292,14 @@ Codigo/
 ### Fase 6 — CLI, Runner Experimental (30 Seeds), Exportação e Estudo de Ablação
 - **Dependências:** Fase 5 concluída.
 - **Tarefas:**
-  - [ ] Implementar CLI completa em `src/main.cpp`: `--problem gtoc4|gtoc11`, `--mission 1..10|all`, `--mode ga|memetic|both`, `--budget <N>`, `--runs 30`, `--seed-base <S>`, `--pop <N>`, `--out-dir <path>`.
-  - [ ] Implementar `Runner` para executar 30 rodadas independentes com sementes determinísticas `seed = seed_base + run_id` (suportando paralelismo opcional entre rodadas independentes via OpenMP mantendo o RNG isolado por rodada).
-  - [ ] Implementar `Exporter` gerando por instância e modo:
+  - [x] Implementar CLI completa em `src/main.cpp`: `--problem gtoc4|gtoc11`, `--mission 1..10|all`, `--mode ga|memetic|both`, `--budget <N>`, `--runs 30`, `--seed-base <S>`, `--pop <N>`, `--out-dir <path>`.
+  - [x] Implementar `Runner` para executar 30 rodadas independentes com sementes determinísticas `seed = seed_base + run_id` (suportando paralelismo opcional entre rodadas independentes via OpenMP mantendo o RNG isolado por rodada).
+  - [x] Implementar `Exporter` gerando por instância e modo:
     - `summary_stats.csv` (Melhor, Média, Mediana, Desvio Padrão, Gap % vs. BKS, Taxa de Viabilidade, Tempo Médio s);
     - `runs_detail.csv` (métrica final, `LambertsUsados`, tempo e seed de cada uma das 30 rodadas);
     - `best_trajectory.csv` e `best_trajectory.txt` (formato legível compatível com `DP_result.txt`);
     - `convergence_run_<id>.csv` (`LambertsUsados`, `BestFitness`, `BestRawDV`, `Feasible`).
-  - [ ] Executar campanha experimental completa (AG Puro vs. AG Memético sob mesmo `Max_Lamberts`) e gerar resumo comparativo em `Codigo/results/`.
+  - [x] Executar campanha experimental completa (AG Puro vs. AG Memético sob mesmo `Max_Lamberts`) e gerar resumo comparativo em `Codigo/results/`.
 - **Critério de Aceite:** toda a suíte `ctest` passa; execução de 30 seeds gera todos os arquivos CSV/TXT íntegros sem `NaN`, com comparação justa sob idêntico `Max_Lamberts` entre AG Puro e AG Memético.
 
 ---

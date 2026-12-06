@@ -31,6 +31,9 @@ add_library(traj_opt_core STATIC
     src/ga/operators.cpp
     src/ga/local_search.cpp
     src/ga/genetic_algorithm.cpp
+    src/experiment/runner.cpp
+    src/experiment/stats.cpp
+    src/experiment/exporter.cpp
 )
 target_include_directories(traj_opt_core
     PUBLIC
@@ -41,6 +44,11 @@ target_link_libraries(traj_opt_core
         project_options
 )
 
+find_package(OpenMP QUIET COMPONENTS CXX)
+if(OpenMP_CXX_FOUND)
+    target_link_libraries(traj_opt_core PRIVATE OpenMP::OpenMP_CXX)
+endif()
+
 add_executable(gtoc_opt
     src/main.cpp
 )
@@ -49,6 +57,8 @@ target_link_libraries(gtoc_opt
         traj_opt_core
         project_options
 )
+
+target_compile_definitions(gtoc_opt PRIVATE GTOC_CODE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 
 include(CTest)
 if(BUILD_TESTING)
