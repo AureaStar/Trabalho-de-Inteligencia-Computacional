@@ -264,10 +264,10 @@ Codigo/
 ### Fase 3 — Cromossomo, Reparo Cronológico e Cache Incremental
 - **Dependências:** Gate da Fase 2 aprovado.
 - **Tarefas:**
-  - [ ] Implementar `Individual` com cache por corpo (`R`, `V`, `dv_node`) e por arco (`v_dep`, `v_arr`, `arc_ok`, `arc_tof`).
-  - [ ] Implementar `repair_chronological` determinístico em duas passagens ($O(M)$).
-  - [ ] Implementar `Evaluator::evaluate_single_date_update` com atualização de 1 efeméride, no máximo 2 Lamberts e até 3 nós (`k-1, k, k+1`), mais mecanismo de snapshot/rollback em $O(1)$.
-  - [ ] Criar `tests/test_repair_operators.cpp` e `tests/test_incremental_cache.cpp`.
+  - [x] Implementar `Individual` com cache por corpo (`R`, `V`, `dv_node`) e por arco (`v_dep`, `v_arr`, `arc_ok`, `arc_tof`).
+  - [x] Implementar `repair_chronological` determinístico em duas passagens ($O(M)$).
+  - [x] Implementar `Evaluator::evaluate_single_date_update` com atualização de 1 efeméride, no máximo 2 Lamberts e até 3 nós (`k-1, k, k+1`), mais mecanismo de snapshot/rollback em $O(1)$.
+  - [x] Criar `tests/test_repair_operators.cpp` e `tests/test_incremental_cache.cpp`.
 - **Critério de Aceite:**
   - `test_repair_operators`: 1.000 vetores aleatórios (inclusive invertidos e fora de `[L_k, U_k]`) após reparo satisfazem $L_k \le t_k \le U_k$ e $t_{k+1} - t_k \ge \text{ToF}_{\min}$.
   - `test_incremental_cache`: 1.000 perturbações aleatórias em GTOC4 e GTOC11 (incluindo bordas $k=0$ e $k=M-1$) satisfazem $|\Delta V_{\text{inc}} - \Delta V_{\text{full}}| \le 10^{-9}\;\text{m/s}$ e $|F_{\text{inc}} - F_{\text{full}}| \le 10^{-9}$, consumindo exatamente 1 Lambert nas bordas e 2 no interior, além de rollback restaurar o estado bit-a-bit.

@@ -1,13 +1,17 @@
 #ifndef GTOC_OPT_PROBLEM_EVALUATOR_HPP
 #define GTOC_OPT_PROBLEM_EVALUATOR_HPP
 
+#include <array>
 #include <cstddef>
+#include <optional>
 #include <vector>
 
 #include "astro/lambert.hpp"
 #include "astro/orbit_math.hpp"
 #include "problem/catalog.hpp"
 #include "problem/mission_instance.hpp"
+
+namespace gtoc_opt::ga { class Individual; }
 
 namespace gtoc_opt::problem {
 
@@ -30,11 +34,7 @@ struct ArcEvaluation {
     bool ok{false};
 };
 
-struct EvaluationResult {
-    std::vector<astro::StateRV> body_states;
-    std::vector<ArcEvaluation> arcs;
-    std::vector<double> dv_node;
-
+struct EvaluationMetrics {
     double v_inf_launch{0.0};
     double raw_dv{0.0};
     double final_mass_kg{0.0};
@@ -51,6 +51,25 @@ struct EvaluationResult {
     double fitness{0.0};
     bool feasible{false};
     bool budget_exhausted{false};
+};
+
+struct EvaluationResult : EvaluationMetrics {
+    std::vector<astro::StateRV> body_states;
+    std::vector<ArcEvaluation> arcs;
+    std::vector<double> dv_node;
+    std::vector<unsigned char> body_ok;
+};
+
+class DateUpdateSnapshot {
+    friend class Evaluator;
+
+    std::size_t index_{};
+    double epoch_{};
+    astro::StateRV body_state_{};
+    unsigned char body_ok_{};
+    std::array<ArcEvaluation, 2> arcs_{};
+    std::array<double, 3> dv_node_{};
+    EvaluationMetrics metrics_{};
 };
 
 /// Avaliador fisico completo para GTOC4 Impulsivo e GTOC11.
@@ -88,7 +107,21 @@ public:
         const std::vector<double>& epochs_mjd,
         astro::LambertBudget* budget = nullptr) const;
 
+    void evaluate_full(ga::Individual& individual, astro::LambertBudget* budget = nullptr) const;
+
+    /// Uses a cache evaluated by this Evaluator. Insufficient budget leaves it intact.
+    std::optional<DateUpdateSnapshot> evaluate_single_date_update(
+        ga::Individual& individual, std::size_t k, double epoch_mjd,
+        astro::LambertBudget* budget = nullptr) const;
+
+    /// Restores the latest update on the same individual. Lambert calls remain charged.
+    static void rollback_date_update(ga::Individual& individual, const DateUpdateSnapshot& snapshot) noexcept;
+
 private:
+    void evaluate_body(std::size_t k, double epoch_mjd, EvaluationResult& out) const noexcept;
+    void evaluate_arc(std::size_t a, const std::vector<double>& epochs_mjd,
+                      EvaluationResult& out, astro::LambertBudget* budget) const noexcept;
+
     const AsteroidCatalog& catalog_;
     const MissionInstance& instance_;
     PenaltyWeights weights_;

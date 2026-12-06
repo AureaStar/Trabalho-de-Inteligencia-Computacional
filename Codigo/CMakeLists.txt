@@ -27,6 +27,7 @@ add_library(traj_opt_core STATIC
     src/problem/catalog.cpp
     src/problem/mission_instance.cpp
     src/problem/evaluator.cpp
+    src/ga/repair.cpp
 )
 target_include_directories(traj_opt_core
     PUBLIC
@@ -85,4 +86,13 @@ if(BUILD_TESTING)
             GTOC_WORKSPACE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
     add_test(NAME test_sanity_physics COMMAND test_sanity_physics)
+
+    foreach(test_name IN ITEMS test_repair_operators test_incremental_cache)
+        add_executable(${test_name} tests/${test_name}.cpp)
+        target_link_libraries(${test_name} PRIVATE traj_opt_core project_options)
+        add_test(NAME ${test_name} COMMAND ${test_name})
+    endforeach()
+    target_compile_definitions(test_incremental_cache
+        PRIVATE GTOC_WORKSPACE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
+    )
 endif()
