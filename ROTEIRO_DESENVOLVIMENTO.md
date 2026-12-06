@@ -284,9 +284,9 @@ Codigo/
 ### Fase 5 — Extensão Memética (Busca Local Incremental)
 - **Dependências:** Fase 4 concluída.
 - **Tarefas:**
-  - [ ] Implementar `local_search_pattern` usando `evaluate_single_date_update` + rollback $O(1)$, ordem de coordenadas embaralhada por `std::shuffle`, respeitando $[\max(L_k, t_{k-1}+\text{ToF}_{\min}),\, \min(U_k, t_{k+1}-\text{ToF}_{\min})]$.
-  - [ ] Integrar no loop do **AG Memético**: a cada 10 gerações aplicar no melhor indivíduo + 1 aleatório do top 25% com passos `[8.0, 2.0, 0.5]` dias, e aplicar polimento final no melhor global com passos `[2.0, 0.5, 0.1, 0.02]` dias dentro do mesmo `Max_Lamberts`.
-  - [ ] Estender `test_budget_determinism` para cobrir o modo `memetic`.
+  - [x] Implementar `local_search_pattern` usando `evaluate_single_date_update` + rollback $O(1)$, ordem de coordenadas embaralhada por `std::shuffle`, respeitando $[\max(L_k, t_{k-1}+\text{ToF}_{\min}),\, \min(U_k, t_{k+1}-\text{ToF}_{\min})]$.
+  - [x] Integrar no loop do **AG Memético**: a cada 10 gerações aplicar no melhor indivíduo + 1 aleatório do top 25% com passos `[8.0, 2.0, 0.5]` dias, e aplicar polimento final no melhor global com passos `[2.0, 0.5, 0.1, 0.02]` dias dentro do mesmo `Max_Lamberts`.
+  - [x] Estender `test_budget_determinism` para cobrir o modo `memetic`.
 - **Critério de Aceite:** no modo `memetic`, `lamberts_used <= Max_Lamberts` é respeitado estritamente, a reprodutibilidade por seed é preservada e uma execução piloto em GTOC4 Impulsivo e GTOC11 Missão 1 demonstra melhora de convergência/qualidade frente ao AG Puro sob o mesmo orçamento.
 
 ### Fase 6 — CLI, Runner Experimental (30 Seeds), Exportação e Estudo de Ablação

@@ -1,8 +1,10 @@
 #include "ga/genetic_algorithm.hpp"
 
 #include <algorithm>
+#include <array>
 #include <stdexcept>
 
+#include "ga/local_search.hpp"
 #include "ga/operators.hpp"
 
 namespace gtoc_opt::ga {
@@ -22,12 +24,23 @@ GeneticResult run_genetic_algorithm(const problem::Evaluator& evaluator,
         return result;
     }
 
+    const bool memetic = config.mode == GeneticMode::memetic;
+    const auto evolution_limit = memetic
+        ? std::max<std::uint64_t>(arc_count, config.max_lamberts - config.max_lamberts / 10)
+        : config.max_lamberts;
+    const auto can_evaluate = [&] { return evolution_limit - budget.used() >= arc_count; };
+    constexpr std::array periodic_steps{8.0, 2.0, 0.5};
+    constexpr std::array polishing_steps{2.0, 0.5, 0.1, 0.02};
+
     // Preflight whole evaluations so partial caches never enter the population.
-    auto evaluate = [&](Individual& individual) {
-        evaluator.evaluate_full(individual, &budget);
+    const auto consider = [&](const Individual& individual) {
         if (!result.best || better_individual(individual, *result.best)) {
             result.best = individual;
         }
+    };
+    const auto evaluate = [&](Individual& individual) {
+        evaluator.evaluate_full(individual, &budget);
+        consider(individual);
     };
     auto record = [&] {
         const auto& best = result.best->evaluation();
@@ -35,7 +48,7 @@ GeneticResult run_genetic_algorithm(const problem::Evaluator& evaluator,
     };
 
     std::vector<Individual> population;
-    for (std::size_t i = 0; i < config.population_size && budget.can_consume(arc_count); ++i) {
+    for (std::size_t i = 0; i < config.population_size && can_evaluate(); ++i) {
         population.push_back(initialize_individual(instance, i % 2 != 0, rng));
         evaluate(population.back());
     }
@@ -43,13 +56,14 @@ GeneticResult run_genetic_algorithm(const problem::Evaluator& evaluator,
 
     std::vector<Individual> next;
     std::size_t stagnant_generations = 0;
-    while (budget.can_consume(arc_count)) {
+    std::size_t generation = 0;
+    while (can_evaluate()) {
         const auto start_calls = budget.used();
         const double start_fitness = result.best->evaluation().fitness;
         std::stable_sort(population.begin(), population.end(), better_individual);
         next.clear();
         next.insert(next.end(), population.begin(), population.begin() + elite_count);
-        while (next.size() < config.population_size && budget.can_consume(arc_count)) {
+        while (next.size() < config.population_size && can_evaluate()) {
             const auto& first = select_tournament(population, rng);
             const auto& second = select_tournament(population, rng);
             const double progress = static_cast<double>(budget.used()) / config.max_lamberts;
@@ -57,16 +71,35 @@ GeneticResult run_genetic_algorithm(const problem::Evaluator& evaluator,
             evaluate(next.back());
         }
         population.swap(next);
+        ++generation;
+
+        if (memetic && generation % 10 == 0 && population.size() == config.population_size &&
+            budget.used() < evolution_limit) {
+            std::stable_sort(population.begin(), population.end(), better_individual);
+            const auto start_search = budget.used();
+            const auto improve = [&](Individual& individual) {
+                local_search_pattern(evaluator, individual, periodic_steps, false,
+                                     budget, evolution_limit, rng);
+                consider(individual);
+            };
+            const auto top_quarter = (population.size() + 3) / 4;
+            improve(population.front());
+            if (top_quarter > 1 && budget.used() < evolution_limit) {
+                std::uniform_int_distribution<std::size_t> draw(1, top_quarter - 1);
+                improve(population[draw(rng)]);
+            }
+            result.periodic_search_calls += budget.used() - start_search;
+        }
 
         if (result.best->evaluation().fitness < start_fitness) {
             stagnant_generations = 0;
         } else {
             ++stagnant_generations;
         }
-        if (stagnant_generations == config.stagnation_generations && budget.can_consume(arc_count)) {
+        if (stagnant_generations == config.stagnation_generations && can_evaluate()) {
             std::stable_sort(population.begin(), population.end(), better_individual);
             const auto replace_count = std::max<std::size_t>(1, population.size() * 3 / 10);
-            for (std::size_t i = 0; i < replace_count && budget.can_consume(arc_count); ++i) {
+            for (std::size_t i = 0; i < replace_count && can_evaluate(); ++i) {
                 auto& immigrant = population[population.size() - 1 - i];
                 immigrant = initialize_individual(instance, i % 2 != 0, rng);
                 evaluate(immigrant);
@@ -78,6 +111,15 @@ GeneticResult run_genetic_algorithm(const problem::Evaluator& evaluator,
         // Invalid ephemerides can skip every solver call. Avoid a loop with no budget progress.
         if (budget.used() == start_calls) {
             break;
+        }
+    }
+    if (memetic && !budget.exhausted()) {
+        const auto start_polishing = budget.used();
+        local_search_pattern(evaluator, *result.best, polishing_steps, true,
+                             budget, budget.limit(), rng);
+        result.polishing_calls = budget.used() - start_polishing;
+        if (result.polishing_calls > 0) {
+            record();
         }
     }
     result.lamberts_used = budget.used();

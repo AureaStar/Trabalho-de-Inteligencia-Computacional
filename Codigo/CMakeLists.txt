@@ -29,6 +29,7 @@ add_library(traj_opt_core STATIC
     src/problem/evaluator.cpp
     src/ga/repair.cpp
     src/ga/operators.cpp
+    src/ga/local_search.cpp
     src/ga/genetic_algorithm.cpp
 )
 target_include_directories(traj_opt_core

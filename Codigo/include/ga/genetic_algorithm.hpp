@@ -21,11 +21,13 @@ struct GeneticResult {
     std::vector<GeneticHistoryEntry> history;
     std::uint64_t lamberts_used{0};
     std::size_t immigrants_evaluated{0};
+    std::uint64_t periodic_search_calls{0};
+    std::uint64_t polishing_calls{0};
 };
 
 /// Returns an empty result if the budget cannot cover one complete trajectory.
-/// A remainder smaller than one trajectory is left unused. The history starts
-/// after initialization and includes the final generation even if it is partial.
+/// The pure GA leaves any remainder smaller than a trajectory unused.
+/// The history includes initialization, partial generations, and final polishing.
 GeneticResult run_genetic_algorithm(const problem::Evaluator& evaluator,
                                     const GeneticConfig& config, std::mt19937_64& rng);
 
