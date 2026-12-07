@@ -9,6 +9,7 @@
 
 namespace gtoc_opt::ga {
 
+/// Ponto amostrado da curva de convergencia ao longo do orcamento de Lambert.
 struct GeneticHistoryEntry {
     std::uint64_t lamberts_used;
     double best_fitness;
@@ -16,6 +17,7 @@ struct GeneticHistoryEntry {
     bool feasible;
 };
 
+/// Resultado consolidado de uma execucao do AG (puro ou com busca local incremental).
 struct GeneticResult {
     std::optional<Individual> best;
     std::vector<GeneticHistoryEntry> history;
@@ -25,9 +27,9 @@ struct GeneticResult {
     std::uint64_t polishing_calls{0};
 };
 
-/// Returns an empty result if the budget cannot cover one complete trajectory.
-/// The pure GA leaves any remainder smaller than a trajectory unused.
-/// The history includes initialization, partial generations, and final polishing.
+/// Executa o Algoritmo Genetico (ga ou ga_ls) respeitando estritamente config.max_lamberts.
+/// Retorna resultado vazio se o orcamento nao cobrir uma trajetoria completa (M-1 arcos).
+/// O historico registra inicializacao, cada geracao (inclusive parcial) e polimento final.
 GeneticResult run_genetic_algorithm(const problem::Evaluator& evaluator,
                                     const GeneticConfig& config, std::mt19937_64& rng);
 

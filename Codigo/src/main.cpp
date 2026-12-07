@@ -29,6 +29,7 @@ void print_help() {
                  "Run IDs start at zero. --jobs greater than one requires OpenMP.\n";
 }
 
+// Parse estrito de inteiros via std::from_chars (rejeita sufixos invalidos).
 template<class Integer>
 Integer parse_integer(std::string_view value, std::string_view option) {
     Integer result{};
@@ -98,6 +99,7 @@ int execute(int argc, char* argv[]) {
         throw std::invalid_argument("A numbered --mission applies only to GTOC11");
     }
 
+    // Trava de seguranca: impede gravar saidas fora de Codigo/ (ex.: pastas somente leitura).
     output_dir = fs::weakly_canonical(output_dir);
     const auto relative = output_dir.lexically_relative(code_dir);
     if (relative.empty() || relative == "." || *relative.begin() == "..") {

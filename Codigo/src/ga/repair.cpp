@@ -17,11 +17,12 @@ void repair_chronological(std::vector<double>& epochs_mjd, const problem::Missio
 
     auto latest = instance.upper_mjd;
     constexpr double infinity = std::numeric_limits<double>::infinity();
-    // Reserve enough room for every later encounter before clamping any gene.
+    // Passada reversa: reserva folga ToF_min para todos os encontros futuros antes de limitar cada gene.
     for (std::size_t k = m; k > 0;) {
         --k;
         if (k + 1 < m) {
             double limit = latest[k + 1] - min_tof;
+            // Protecao contra perda de 1 ULP em ponto flutuante ao subtrair min_tof.
             if (latest[k + 1] - limit < min_tof) {
                 limit = std::nextafter(limit, -infinity);
             }
@@ -33,6 +34,7 @@ void repair_chronological(std::vector<double>& epochs_mjd, const problem::Missio
         }
     }
 
+    // Passada direta: garante ordem cronologica estrita com t_k - t_{k-1} >= min_tof.
     for (std::size_t k = 0; k < m; ++k) {
         double lo = instance.lower_mjd[k];
         if (k > 0) {

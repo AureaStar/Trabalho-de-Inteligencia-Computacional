@@ -19,6 +19,7 @@ constexpr auto summary_fields =
     "Runs,MaxLamberts,BKS_m_s,FeasibleRuns,FeasibilityPct,BestFeasibleDV_m_s,MeanFeasibleDV_m_s,"
     "MedianFeasibleDV_m_s,StddevFeasibleDV_m_s,BestGapPct,BestFitness,MeanFitness,MeanSeconds,MeanLambertsUsed";
 
+// Abre CSV/TXT com locale classico ('.') e precisao maxima de ida-e-volta para double.
 std::ofstream open_output(const std::filesystem::path& path) {
     std::ofstream out;
     out.exceptions(std::ios::failbit | std::ios::badbit);
@@ -162,7 +163,7 @@ void Exporter::write(const problem::MissionInstance& instance, const ExperimentC
     comparison_ << instance.name << ',' << mode << ',';
     write_summary(comparison_, instance, config, runs, feasible_dv.size(), dv, fit, seconds, lamberts);
 
-    // Compare recorded incumbents at identical call counts, carrying forward the last completed row.
+    // Compara os modos exatamente nos mesmos marcos de chamadas usando carry-forward.
     for (const auto percent : {10u, 25u, 50u, 75u, 100u}) {
         const auto cap = config.genetic.max_lamberts;
         const auto checkpoint = cap / 100 * percent + cap % 100 * percent / 100;

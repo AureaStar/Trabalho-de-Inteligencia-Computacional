@@ -7,8 +7,9 @@
 
 namespace gtoc_opt::ga {
 
-/// Applies improving coordinate moves to an evaluated, chronologically repaired individual.
-/// call_limit is an absolute ceiling on budget.used(), including prior evaluations.
+/// Aplica busca local por coordenadas (Pattern Search) em ordem embaralhada
+/// sobre um individuo ja avaliado e cronologicamente reparado, usando cache incremental
+/// e rollback O(1). call_limit define o teto absoluto sobre budget.used().
 void local_search_pattern(const problem::Evaluator& evaluator, Individual& individual,
                           std::span<const double> steps, bool repeat_until_stable,
                           astro::LambertBudget& budget, std::uint64_t call_limit,

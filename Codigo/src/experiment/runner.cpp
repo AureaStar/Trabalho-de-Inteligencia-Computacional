@@ -21,7 +21,8 @@ std::vector<Run> run_experiment(const problem::Evaluator& evaluator, const Exper
 
     std::vector<Run> runs(config.runs);
     std::vector<std::exception_ptr> failures(config.runs);
-    // Capture exceptions inside the worker and rethrow in run order after the join.
+    // Cada thread cria seu proprio mt19937_64 isolado para preservar determinismo bit-a-bit;
+    // excecoes sao capturadas por indice e relancadas na ordem original apos o join.
 #ifdef _OPENMP
 #pragma omp parallel for schedule(dynamic) num_threads(config.jobs)
 #endif

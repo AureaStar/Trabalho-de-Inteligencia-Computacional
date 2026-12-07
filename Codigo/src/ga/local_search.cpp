@@ -28,6 +28,7 @@ void local_search_pattern(const problem::Evaluator& evaluator, Individual& indiv
             if (budget.used() >= limit) {
                 return;
             }
+            // Ordem aleatoria a cada passo evita vies posicional entre inicio e fim da missao.
             std::shuffle(order.begin(), order.end(), rng);
             for (const auto k : order) {
                 double lo = instance.lower_mjd[k];
@@ -48,6 +49,8 @@ void local_search_pattern(const problem::Evaluator& evaluator, Individual& indiv
                     }
                     hi = std::min(hi, bound);
                 }
+                // Interrompe direcoes deste no caso o saldo nao comporte 2 arcos, mas nao sai
+                // da busca inteira porque um no de borda (custo 1) ainda pode caber no saldo.
                 const double origin = epochs[k];
                 const auto cost = static_cast<std::uint64_t>(k > 0) + (k + 1 < m);
                 for (const double direction : {-1.0, 1.0}) {
@@ -55,7 +58,7 @@ void local_search_pattern(const problem::Evaluator& evaluator, Individual& indiv
                         return;
                     }
                     if (cost > limit - budget.used()) {
-                        break;  // An endpoint may still fit in the remaining budget.
+                        break;
                     }
                     const double candidate = std::clamp(origin + direction * step, lo, hi);
                     if (candidate == epochs[k]) {
@@ -63,6 +66,7 @@ void local_search_pattern(const problem::Evaluator& evaluator, Individual& indiv
                     }
                     const double before = individual.evaluation().fitness;
                     const auto snapshot = evaluator.evaluate_single_date_update(individual, k, candidate, &budget);
+                    // Aceita melhoria estrita na hora; caso contrario restaura o cache em O(1).
                     if (individual.evaluation().fitness < before) {
                         improved = true;
                     } else {

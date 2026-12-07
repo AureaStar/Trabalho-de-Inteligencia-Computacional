@@ -8,12 +8,14 @@
 namespace gtoc_opt::ga {
 namespace {
 
+// Seleciona um no-ancora priorizando (em 70% dos casos) regioes com maior dv_node.
 std::size_t choose_anchor_gene(const Individual& parent, std::size_t m, std::mt19937_64& rng) {
     const auto& dv_node = parent.evaluation().dv_node;
     std::bernoulli_distribution use_dv_guidance(0.70);
     if (dv_node.size() == m && use_dv_guidance(rng)) {
         double total_weight = 0.0;
-        for (std::size_t k = 0; k < m; ++k) {
+        // Mistura 70% Gaussiana (ajuste), 20% Cauchy (saltos) e 10% reset uniforme (diversidade).
+    for (std::size_t k = 0; k < m; ++k) {
             const double w = (std::isfinite(dv_node[k]) && dv_node[k] > 0.0) ? (dv_node[k] + 10.0) : 10.0;
             total_weight += w;
         }
@@ -21,7 +23,8 @@ std::size_t choose_anchor_gene(const Individual& parent, std::size_t m, std::mt1
             std::uniform_real_distribution<double> spin(0.0, total_weight);
             const double target = spin(rng);
             double acc = 0.0;
-            for (std::size_t k = 0; k < m; ++k) {
+            // Mistura 70% Gaussiana (ajuste), 20% Cauchy (saltos) e 10% reset uniforme (diversidade).
+    for (std::size_t k = 0; k < m; ++k) {
                 const double w = (std::isfinite(dv_node[k]) && dv_node[k] > 0.0) ? (dv_node[k] + 10.0) : 10.0;
                 acc += w;
                 if (acc >= target) {
@@ -35,6 +38,7 @@ std::size_t choose_anchor_gene(const Individual& parent, std::size_t m, std::mt1
     return uniform_idx(rng);
 }
 
+// Aplica salto amplo (reset uniforme ou perturbacao Cauchy) para transpor barreiras locais.
 void wide_jump_gene(std::vector<double>& epochs, std::size_t idx,
                     const problem::MissionInstance& instance, std::mt19937_64& rng) {
     const double lo = instance.lower_mjd[idx];
@@ -70,7 +74,7 @@ Individual initialize_individual(const problem::MissionInstance& instance,
                                  bool quasi_linear, std::mt19937_64& rng) {
     std::vector<double> epochs(instance.num_bodies());
     std::normal_distribution<double> noise(0.0, 40.0);
-    // The linear profile spans the search envelope without using reference dates.
+    // Perfil quase-linear cruza o envelope sem usar datas de referencia do problema.
     for (std::size_t k = 0; k < epochs.size(); ++k) {
         if (quasi_linear) {
             const double fraction = static_cast<double>(k) / (epochs.size() - 1);
@@ -103,9 +107,11 @@ Individual make_offspring(const Individual& first, const Individual& second,
     auto epochs = first.epochs_mjd();
     const std::size_t m = epochs.size();
     const auto& other = second.epochs_mjd();
+    // Crossover BLX-alpha (P_cross = 0.85, alpha = 0.3) seguido de reparo imediato.
     std::bernoulli_distribution crossover(0.85);
     if (crossover(rng)) {
-        for (std::size_t k = 0; k < m; ++k) {
+        // Mistura 70% Gaussiana (ajuste), 20% Cauchy (saltos) e 10% reset uniforme (diversidade).
+    for (std::size_t k = 0; k < m; ++k) {
             const auto bounds = std::minmax(epochs[k], other[k]);
             const double extension = 0.3 * (bounds.second - bounds.first);
             std::uniform_real_distribution<double> blend(bounds.first - extension, bounds.second + extension);
@@ -114,6 +120,7 @@ Individual make_offspring(const Individual& first, const Individual& second,
         repair_chronological(epochs, instance);
     }
 
+    // Escala adaptativa: decai com o orcamento, mas amplia ate 4x conforme a estagnacao cresce.
     const double stag = std::clamp(stagnation_ratio, 0.0, 1.0);
     const double frac = std::clamp(budget_fraction, 0.0, 1.0);
     const double sigma_base = 40.0 * std::pow(0.5 / 40.0, frac);
@@ -125,6 +132,7 @@ Individual make_offspring(const Individual& first, const Individual& second,
     std::bernoulli_distribution mutate(p_mut);
     std::uniform_real_distribution<double> kind_draw(0.0, 1.0);
 
+    // Mistura 70% Gaussiana (ajuste), 20% Cauchy (saltos) e 10% reset uniforme (diversidade).
     for (std::size_t k = 0; k < m; ++k) {
         if (!mutate(rng)) {
             continue;

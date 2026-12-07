@@ -6,11 +6,13 @@
 
 namespace gtoc_opt::problem {
 
+/// Tipo de problema de otimizacao suportado pela etapa continua.
 enum class ProblemType {
     GTOC4_Impulsive,
     GTOC11
 };
 
+/// Definicao completa de uma instancia (sequencia fixa, janelas e referencia BKS).
 struct MissionInstance {
     ProblemType type{ProblemType::GTOC4_Impulsive};
     std::string name;
@@ -37,8 +39,11 @@ struct MissionInstance {
     std::size_t num_arcs() const noexcept { return sequence.empty() ? 0 : sequence.size() - 1; }
 };
 
+/// Constroi a instancia GTOC4 Impulsivo (50 corpos, janelas de +-480 dias).
 MissionInstance make_gtoc4_impulsive_instance();
+/// Constroi uma das 10 missoes do GTOC11 (indice 1..10) com limites em MJD.
 MissionInstance make_gtoc11_instance(int mission_1_to_10);
+/// Retorna todas as 10 instancias do GTOC11 em ordem de missao.
 std::vector<MissionInstance> make_all_gtoc11_instances();
 
 }  // namespace gtoc_opt::problem

@@ -24,6 +24,7 @@ GeneticResult run_genetic_algorithm(const problem::Evaluator& evaluator,
         return result;
     }
 
+    // No modo ga_ls, reserva os ultimos 10% do orcamento para o polimento fino final.
     const bool use_local_search = config.mode == GeneticMode::ga_ls;
     const auto evolution_limit = use_local_search
         ? std::max<std::uint64_t>(arc_count, config.max_lamberts - config.max_lamberts / 10)
@@ -32,7 +33,7 @@ GeneticResult run_genetic_algorithm(const problem::Evaluator& evaluator,
     constexpr std::array periodic_steps{8.0, 2.0, 0.5};
     constexpr std::array polishing_steps{2.0, 0.5, 0.1, 0.02};
 
-    // Preflight whole evaluations so partial caches never enter the population.
+    // Garante que apenas individuos totalmente avaliados entrem na populacao.
     const auto consider = [&](const Individual& individual) {
         if (!result.best || better_individual(individual, *result.best)) {
             result.best = individual;
@@ -75,6 +76,7 @@ GeneticResult run_genetic_algorithm(const problem::Evaluator& evaluator,
         population.swap(next);
         ++generation;
 
+        // Busca local periodica a cada 10 geracoes no melhor individuo e em 1 do top 25%.
         if (use_local_search && generation % 10 == 0 && population.size() == config.population_size &&
             budget.used() < evolution_limit) {
             std::stable_sort(population.begin(), population.end(), better_individual);
@@ -98,6 +100,7 @@ GeneticResult run_genetic_algorithm(const problem::Evaluator& evaluator,
         } else {
             ++stagnant_generations;
         }
+        // Imigracao parcial (30% piores) apos stagnation_generations sem ganho > 1e-3 m/s.
         if (stagnant_generations == config.stagnation_generations && can_evaluate()) {
             std::stable_sort(population.begin(), population.end(), better_individual);
             const auto replace_count = std::max<std::size_t>(1, population.size() * 3 / 10);
@@ -110,7 +113,7 @@ GeneticResult run_genetic_algorithm(const problem::Evaluator& evaluator,
             stagnant_generations = 0;
         }
         record();
-        // Invalid ephemerides can skip every solver call. Avoid a loop with no budget progress.
+        // Evita loop infinito se efemerides invalidas impedirem consumo do orcamento.
         if (budget.used() == start_calls) {
             break;
         }

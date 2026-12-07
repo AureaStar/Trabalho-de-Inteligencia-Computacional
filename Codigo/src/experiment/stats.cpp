@@ -18,6 +18,7 @@ std::optional<Distribution> summarize(std::vector<double> values) {
         const double difference = value - mean;
         variance_sum += difference * difference;
     }
+    // std::midpoint evita overflow ao tirar a media dos dois elementos centrais.
     const double median = std::midpoint(values[(count - 1) / 2], values[count / 2]);
     return Distribution{values.front(), mean, median, std::sqrt(variance_sum / count)};
 }

@@ -5,6 +5,7 @@
 
 namespace gtoc_opt::experiment {
 
+/// Resumo estatistico de uma amostra (melhor, media, mediana e desvio-padrao populacional).
 struct Distribution {
     double best;
     double mean;
@@ -12,7 +13,7 @@ struct Distribution {
     double stddev;
 };
 
-/// Population standard deviation across the supplied observations.
+/// Calcula as metricas descritivas usando desvio-padrao populacional (divisor N).
 std::optional<Distribution> summarize(std::vector<double> values);
 
 }  // namespace gtoc_opt::experiment
