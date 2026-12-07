@@ -27,8 +27,6 @@ São disponibilizados dois modos de execução sob exatamente o mesmo orçamento
 
 ```text
 .
-├── AGENTS.md                               # Diretrizes operacionais de desenvolvimento
-├── ROTEIRO_DESENVOLVIMENTO.md              # Roteiro técnico incremental (Fases 0 a 6)
 ├── Fontes/                                 # Enunciado e artigo de referência (somente leitura)
 ├── Multi_Flyby_Dynamic_Programming/        # Código e dados originais de Zhang et al. (somente leitura)
 └── Codigo/                                 # Implementação completa, testes, build e relatório
