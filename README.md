@@ -39,7 +39,6 @@ São disponibilizados dois modos de execução sob exatamente o mesmo orçamento
     │   └── experiment/                     # Runner (OpenMP determinístico), estatísticas e exportação CSV/TXT
     ├── src/                                # Implementações em C++20 e CLI (main.cpp)
     ├── tests/                              # 6 testes automatizados integrados ao CTest
-    ├── relatorio/                          # Relatório final em LaTeX (relatorio_final_dcc136.tex)
     ├── build/                              # Diretório de compilação CMake (ignorado no git)
     └── results/                            # Saídas experimentais CSV/TXT (ignorado no git)
 ```
