@@ -1,6 +1,6 @@
-# Roteiro de Desenvolvimento — Otimização de Trajetórias de Múltiplos Sobrevoos em Asteroides (AG Real & Algoritmo Memético)
+# Roteiro de Desenvolvimento — Otimização de Trajetórias de Múltiplos Sobrevoos em Asteroides (AG Real & AG com Busca Local)
 
-Este documento estabelece o roteiro técnico completo, incremental e verificável para o desenvolvimento em **C++17/20** (CMake, compilação com `-O3`) de um **Algoritmo Genético de Codificação Real** e sua extensão **Memética (hibridizada com Busca Local Incremental)** aplicados à **Etapa 2** (otimização de datas contínuas sobre sequências fixas) dos benchmarks **GTOC4 Impulsivo** e **GTOC11**, baseados em Zhang et al. (2025).
+Este documento estabelece o roteiro técnico completo, incremental e verificável para o desenvolvimento em **C++17/20** (CMake, compilação com `-O3`) de um **Algoritmo Genético de Codificação Real** e sua variação **com Busca Local Incremental** aplicados à **Etapa 2** (otimização de datas contínuas sobre sequências fixas) dos benchmarks **GTOC4 Impulsivo** e **GTOC11**, baseados em Zhang et al. (2025).
 
 > [!IMPORTANT]
 > **Diretórios Somente Leitura vs. Implementação:**
@@ -170,7 +170,7 @@ Seja $X = [t_0, t_1, \dots, t_{M-1}]$ o vetor contínuo de datas em **MJD** sobr
 
 ---
 
-### 2.3 Operadores do AG Real e Extensão Memética
+### 2.3 Operadores do AG Real e Busca Local Incremental
 
 | Componente | Especificação Padrão | Observações de Implementação |
 |---|---|---|
@@ -180,8 +180,8 @@ Seja $X = [t_0, t_1, \dots, t_{M-1}]$ o vetor contínuo de datas em **MJD** sobr
 | **Crossover BLX-$\alpha$** | $P_{\text{cross}} = 0{,}85$, $\alpha = 0{,}3$ | Para cada gene $k$: $I_k = |x_k^{(1)} - x_k^{(2)}|$, amostra uniforme em $[\min - \alpha I_k,\, \max + \alpha I_k]$, seguida de `repair_chronological`. |
 | **Mutação Gaussiana** | $P_{\text{mut}} = 2{,}0 / M$ por gene | $\sigma(p) = \sigma_{\text{init}} \cdot (\sigma_{\text{final}} / \sigma_{\text{init}})^p$, com $p = \text{LambertsUsados}/\text{Max\_Lamberts} \in [0, 1]$, $\sigma_{\text{init}} = 40{,}0\;\text{d} \to \sigma_{\text{final}} = 0{,}5\;\text{d}$, seguida de `repair_chronological`. |
 | **Controle de Estagnação** | Gatilho após $G_{\text{stag}} = 25\text{–}30$ gerações sem melhora | **Imigração parcial:** substitui os 30% piores indivíduos por novos indivíduos gerados e reparados aleatoriamente (respeitando `Max_Lamberts`). |
-| **Busca Local Incremental (Núcleo Memético)** | Lamarckiana seletiva a cada 10 gerações + polimento final | **Periódica:** aplicada ao melhor indivíduo + 1 indivíduo aleatório do top 25% (excluindo o melhor), via *Pattern Search* por coordenadas em ordem embaralhada (`std::shuffle`), passos `[8.0, 2.0, 0.5]` dias dentro de $[\max(L_k, t_{k-1}+\text{ToF}_{\min}),\, \min(U_k, t_{k+1}-\text{ToF}_{\min})]$ (com teto de orçamento por chamada, ex. 1 varredura completa por passo).<br>**Polimento final:** aplicado no melhor global ao atingir a reserva final (ex. últimos 10% do orçamento ou passo a passo) com passos `[2.0, 0.5, 0.1, 0.02]` dias. |
-| **Orçamento Justo (`Max_Lamberts`)** | Contador global único por execução | 1 unidade = 1 chamada a `solve_lambert_arc`. Avaliação completa = $M-1$ Lamberts; passo incremental = 1 ou 2 Lamberts. AG Puro e AG Memético encerram imediatamente ao atingir `Max_Lamberts`. |
+| **Busca Local Incremental** | Seletiva a cada 10 gerações + polimento final | **Periódica:** aplicada ao melhor indivíduo + 1 indivíduo aleatório do top 25% (excluindo o melhor), via *Pattern Search* por coordenadas em ordem embaralhada (`std::shuffle`), passos `[8.0, 2.0, 0.5]` dias dentro de $[\max(L_k, t_{k-1}+\text{ToF}_{\min}),\, \min(U_k, t_{k+1}-\text{ToF}_{\min})]$ (com teto de orçamento por chamada, ex. 1 varredura completa por passo).<br>**Polimento final:** aplicado no melhor global ao atingir a reserva final (ex. últimos 10% do orçamento ou passo a passo) com passos `[2.0, 0.5, 0.1, 0.02]` dias. |
+| **Orçamento Justo (`Max_Lamberts`)** | Contador global único por execução | 1 unidade = 1 chamada a `solve_lambert_arc`. Avaliação completa = $M-1$ Lamberts; passo incremental = 1 ou 2 Lamberts. AG Puro e AG com Busca Local encerram imediatamente ao atingir `Max_Lamberts`. |
 
 ---
 
@@ -202,12 +202,12 @@ Codigo/
 │   │   ├── mission_instance.hpp   # Sequências fixas, épocas da Terra, janelas [L_k, U_k], BKS
 │   │   └── evaluator.hpp          # Avaliação completa e atualização incremental + snapshot
 │   ├── ga/
-│   │   ├── config.hpp             # Parâmetros do AG, Memético e orçamento Max_Lamberts
+│   │   ├── config.hpp             # Parâmetros do AG, busca local e orçamento Max_Lamberts
 │   │   ├── individual.hpp         # Cromossomo + Cache por nó e por arco
 │   │   ├── repair.hpp             # Operador determinístico de reparo cronológico
 │   │   ├── operators.hpp          # Inicialização, Torneio, BLX-alpha, Mutação Gaussiana
 │   │   ├── local_search.hpp       # Pattern Search incremental embaralhado
-│   │   └── genetic_algorithm.hpp  # Loop evolutivo (AG Puro e AG Memético), elitismo, imigração
+│   │   └── genetic_algorithm.hpp  # Loop evolutivo (AG Puro e AG com Busca Local), elitismo, imigração
 │   └── experiment/
 │       ├── runner.hpp             # Orquestração de 30 rodadas determinísticas por instância
 │       ├── stats.hpp              # Melhor, Média, Mediana, Desvio Padrão, Gap % vs. BKS
@@ -281,26 +281,26 @@ Codigo/
   - [x] Criar `tests/test_budget_determinism.cpp`.
 - **Critério de Aceite:** `test_budget_determinism` verifica: (1) `lamberts_used <= Max_Lamberts`; (2) duas execuções com a mesma seed `std::mt19937_64` produzem trajetórias idênticas bit-a-bit; (3) seeds distintas divergem; (4) `BestFitness` é monotonicamente não-crescente ao longo das gerações.
 
-### Fase 5 — Extensão Memética (Busca Local Incremental)
+### Fase 5 — Busca Local Incremental no AG
 - **Dependências:** Fase 4 concluída.
 - **Tarefas:**
   - [x] Implementar `local_search_pattern` usando `evaluate_single_date_update` + rollback $O(1)$, ordem de coordenadas embaralhada por `std::shuffle`, respeitando $[\max(L_k, t_{k-1}+\text{ToF}_{\min}),\, \min(U_k, t_{k+1}-\text{ToF}_{\min})]$.
-  - [x] Integrar no loop do **AG Memético**: a cada 10 gerações aplicar no melhor indivíduo + 1 aleatório do top 25% com passos `[8.0, 2.0, 0.5]` dias, e aplicar polimento final no melhor global com passos `[2.0, 0.5, 0.1, 0.02]` dias dentro do mesmo `Max_Lamberts`.
-  - [x] Estender `test_budget_determinism` para cobrir o modo `memetic`.
-- **Critério de Aceite:** no modo `memetic`, `lamberts_used <= Max_Lamberts` é respeitado estritamente, a reprodutibilidade por seed é preservada e uma execução piloto em GTOC4 Impulsivo e GTOC11 Missão 1 demonstra melhora de convergência/qualidade frente ao AG Puro sob o mesmo orçamento.
+  - [x] Integrar no loop do **AG com Busca Local**: a cada 10 gerações aplicar no melhor indivíduo + 1 aleatório do top 25% com passos `[8.0, 2.0, 0.5]` dias, e aplicar polimento final no melhor global com passos `[2.0, 0.5, 0.1, 0.02]` dias dentro do mesmo `Max_Lamberts`.
+  - [x] Estender `test_budget_determinism` para cobrir o modo `ga_ls`.
+- **Critério de Aceite:** no modo `ga_ls`, `lamberts_used <= Max_Lamberts` é respeitado estritamente, a reprodutibilidade por seed é preservada e uma execução piloto em GTOC4 Impulsivo e GTOC11 Missão 1 demonstra melhora de convergência/qualidade frente ao AG Puro sob o mesmo orçamento.
 
 ### Fase 6 — CLI, Runner Experimental (30 Seeds), Exportação e Estudo de Ablação
 - **Dependências:** Fase 5 concluída.
 - **Tarefas:**
-  - [x] Implementar CLI completa em `src/main.cpp`: `--problem gtoc4|gtoc11`, `--mission 1..10|all`, `--mode ga|memetic|both`, `--budget <N>`, `--runs 30`, `--seed-base <S>`, `--pop <N>`, `--out-dir <path>`.
+  - [x] Implementar CLI completa em `src/main.cpp`: `--problem gtoc4|gtoc11`, `--mission 1..10|all`, `--mode ga|ga_ls|both`, `--budget <N>`, `--runs 30`, `--seed-base <S>`, `--pop <N>`, `--out-dir <path>`.
   - [x] Implementar `Runner` para executar 30 rodadas independentes com sementes determinísticas `seed = seed_base + run_id` (suportando paralelismo opcional entre rodadas independentes via OpenMP mantendo o RNG isolado por rodada).
   - [x] Implementar `Exporter` gerando por instância e modo:
     - `summary_stats.csv` (Melhor, Média, Mediana, Desvio Padrão, Gap % vs. BKS, Taxa de Viabilidade, Tempo Médio s);
     - `runs_detail.csv` (métrica final, `LambertsUsados`, tempo e seed de cada uma das 30 rodadas);
     - `best_trajectory.csv` e `best_trajectory.txt` (formato legível compatível com `DP_result.txt`);
     - `convergence_run_<id>.csv` (`LambertsUsados`, `BestFitness`, `BestRawDV`, `Feasible`).
-  - [x] Executar campanha experimental completa (AG Puro vs. AG Memético sob mesmo `Max_Lamberts`) e gerar resumo comparativo em `Codigo/results/`.
-- **Critério de Aceite:** toda a suíte `ctest` passa; execução de 30 seeds gera todos os arquivos CSV/TXT íntegros sem `NaN`, com comparação justa sob idêntico `Max_Lamberts` entre AG Puro e AG Memético.
+  - [x] Executar campanha experimental completa (AG Puro vs. AG com Busca Local sob mesmo `Max_Lamberts`) e gerar resumo comparativo em `Codigo/results/`.
+- **Critério de Aceite:** toda a suíte `ctest` passa; execução de 30 seeds gera todos os arquivos CSV/TXT íntegros sem `NaN`, com comparação justa sob idêntico `Max_Lamberts` entre AG Puro e AG com Busca Local.
 
 ---
 

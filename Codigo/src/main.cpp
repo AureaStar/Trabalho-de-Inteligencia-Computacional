@@ -22,7 +22,7 @@ fs::path utf8_path(std::string_view value) {
 
 void print_help() {
     std::cout << "gtoc_opt [--problem gtoc4|gtoc11|all] [--mission 1..10|all]\n"
-                 "         [--mode ga|memetic|both] [--budget N] [--runs N]\n"
+                 "         [--mode ga|ga_ls|both] [--budget N] [--runs N]\n"
                  "         [--seed-base S] [--pop N] [--jobs N] [--out-dir PATH]\n"
                  "Defaults: all problems and missions, both modes, budget 1000000,\n"
                  "30 runs, seed base 42, population 60, one worker, Codigo/results.\n"
@@ -91,8 +91,8 @@ int execute(int argc, char* argv[]) {
     if (selected_problem != "gtoc4" && selected_problem != "gtoc11" && selected_problem != "all") {
         throw std::invalid_argument("--problem must be gtoc4, gtoc11 or all");
     }
-    if (selected_mode != "ga" && selected_mode != "memetic" && selected_mode != "both") {
-        throw std::invalid_argument("--mode must be ga, memetic or both");
+    if (selected_mode != "ga" && selected_mode != "ga_ls" && selected_mode != "both") {
+        throw std::invalid_argument("--mode must be ga, ga_ls or both");
     }
     if (selected_problem == "gtoc4" && mission != 0) {
         throw std::invalid_argument("A numbered --mission applies only to GTOC11");
@@ -111,7 +111,7 @@ int execute(int argc, char* argv[]) {
     experiment::Exporter exporter(output_dir);
     const auto execute_instance = [&](const auto& catalog, const auto& instance) {
         const problem::Evaluator evaluator(catalog, instance);
-        for (const auto mode : {ga::GeneticMode::ga, ga::GeneticMode::memetic}) {
+        for (const auto mode : {ga::GeneticMode::ga, ga::GeneticMode::ga_ls}) {
             const auto name = experiment::mode_name(mode);
             if (selected_mode != "both" && selected_mode != name) {
                 continue;

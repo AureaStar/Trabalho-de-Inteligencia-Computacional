@@ -55,9 +55,9 @@ Este documento define as regras obrigatórias de trabalho, arquitetura, build, t
    - Confirmar contagem de chamadas Lambert: 1 chamada nas bordas e 2 no interior.
 2. **Contabilização Exata de `Max_Lamberts` (Fases 4–6):**
    - Toda chamada ao solucionador de arco de Lambert deve passar por um único ponto instrumentado (`LambertBudget`).
-   - Tanto **AG Puro** quanto **AG Memético** (incluindo imigração, buscas locais periódicas e polimento final) devem compartilhar a mesma métrica de orçamento e interromper imediatamente ao atingir `Max_Lamberts`.
+   - Tanto **AG Puro** quanto **AG com Busca Local** (incluindo imigração, buscas locais periódicas e polimento final) devem compartilhar a mesma métrica de orçamento e interromper imediatamente ao atingir `Max_Lamberts`.
 3. **Reprodutibilidade:**
-   - `test_budget_determinism` deve garantir que a mesma seed produza resultado idêntico bit-a-bit nos modos `ga` e `memetic`.
+   - `test_budget_determinism` deve garantir que a mesma seed produza resultado idêntico bit-a-bit nos modos `ga` e `ga_ls`.
 4. **Execução da Suíte de Testes:**
    - Após qualquer alteração em `Codigo/`, rodar:
      ```bash
@@ -68,7 +68,7 @@ Este documento define as regras obrigatórias de trabalho, arquitetura, build, t
 
 ## 5. Restrições do Trabalho Acadêmico (DCC136 — UFJF 2026.3)
 
-- A metaheurística (AG de codificação real, operadores genéticos, reparo cronológico, controle de estagnação e busca local memética) deve ser **integralmente implementada pelo projeto** — é estritamente proibido delegar a otimização para bibliotecas prontas de metaheurísticas ou otimização não-linear externas.
+- A metaheurística (AG de codificação real, operadores genéticos, reparo cronológico, controle de estagnação e busca local) deve ser **integralmente implementada pelo projeto** — é estritamente proibido delegar a otimização para bibliotecas prontas de metaheurísticas ou otimização não-linear externas.
 - Apenas as rotinas de física orbital (propagação kepleriana, solucionador de Lambert e método cônico) podem ser adaptadas de `Multi_Flyby_Dynamic_Programming/`, preservando a atribuição de autoria nos cabeçalhos/docstrings.
 - O código deve ser limpo, bem estruturado e comentado no *porquê* das decisões, servindo de base direta para a documentação metodológica (lembrando que o relatório final da disciplina não deve conter trechos de código-fonte).
 

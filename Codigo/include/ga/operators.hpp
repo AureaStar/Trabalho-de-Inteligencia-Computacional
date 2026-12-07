@@ -16,6 +16,6 @@ const Individual& select_tournament(const std::vector<Individual>& population, s
 
 Individual make_offspring(const Individual& first, const Individual& second,
                           const problem::MissionInstance& instance, double budget_fraction,
-                          std::mt19937_64& rng);
+                          std::mt19937_64& rng, double stagnation_ratio = 0.0);
 
 }  // namespace gtoc_opt::ga

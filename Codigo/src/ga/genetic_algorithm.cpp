@@ -24,8 +24,8 @@ GeneticResult run_genetic_algorithm(const problem::Evaluator& evaluator,
         return result;
     }
 
-    const bool memetic = config.mode == GeneticMode::memetic;
-    const auto evolution_limit = memetic
+    const bool use_local_search = config.mode == GeneticMode::ga_ls;
+    const auto evolution_limit = use_local_search
         ? std::max<std::uint64_t>(arc_count, config.max_lamberts - config.max_lamberts / 10)
         : config.max_lamberts;
     const auto can_evaluate = [&] { return evolution_limit - budget.used() >= arc_count; };
@@ -67,13 +67,15 @@ GeneticResult run_genetic_algorithm(const problem::Evaluator& evaluator,
             const auto& first = select_tournament(population, rng);
             const auto& second = select_tournament(population, rng);
             const double progress = static_cast<double>(budget.used()) / config.max_lamberts;
-            next.push_back(make_offspring(first, second, instance, progress, rng));
+            const double stagnation_ratio = static_cast<double>(stagnant_generations) /
+                                            static_cast<double>(config.stagnation_generations);
+            next.push_back(make_offspring(first, second, instance, progress, rng, stagnation_ratio));
             evaluate(next.back());
         }
         population.swap(next);
         ++generation;
 
-        if (memetic && generation % 10 == 0 && population.size() == config.population_size &&
+        if (use_local_search && generation % 10 == 0 && population.size() == config.population_size &&
             budget.used() < evolution_limit) {
             std::stable_sort(population.begin(), population.end(), better_individual);
             const auto start_search = budget.used();
@@ -91,7 +93,7 @@ GeneticResult run_genetic_algorithm(const problem::Evaluator& evaluator,
             result.periodic_search_calls += budget.used() - start_search;
         }
 
-        if (result.best->evaluation().fitness < start_fitness) {
+        if (start_fitness - result.best->evaluation().fitness > 1.0e-3) {
             stagnant_generations = 0;
         } else {
             ++stagnant_generations;
@@ -113,7 +115,7 @@ GeneticResult run_genetic_algorithm(const problem::Evaluator& evaluator,
             break;
         }
     }
-    if (memetic && !budget.exhausted()) {
+    if (use_local_search && !budget.exhausted()) {
         const auto start_polishing = budget.used();
         local_search_pattern(evaluator, *result.best, polishing_steps, true,
                              budget, budget.limit(), rng);

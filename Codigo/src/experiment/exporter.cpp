@@ -94,7 +94,7 @@ void write_trajectory(const std::filesystem::path& dir, const problem::MissionIn
 }  // namespace
 
 const char* mode_name(ga::GeneticMode mode) noexcept {
-    return mode == ga::GeneticMode::ga ? "ga" : "memetic";
+    return mode == ga::GeneticMode::ga ? "ga" : "ga_ls";
 }
 
 Exporter::Exporter(std::filesystem::path root) : root_(std::move(root)) {

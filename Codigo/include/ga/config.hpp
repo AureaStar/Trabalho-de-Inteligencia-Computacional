@@ -5,7 +5,7 @@
 
 namespace gtoc_opt::ga {
 
-enum class GeneticMode { ga, memetic };
+enum class GeneticMode { ga, ga_ls };
 
 struct GeneticConfig {
     std::uint64_t max_lamberts;

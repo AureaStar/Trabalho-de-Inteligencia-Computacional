@@ -54,7 +54,7 @@ ga::GeneticResult run(const problem::Evaluator& evaluator, const ga::GeneticConf
                 "A gene violated minimum flight time");
     }
 
-    const auto initialization_limit = config.mode == ga::GeneticMode::memetic
+    const auto initialization_limit = config.mode == ga::GeneticMode::ga_ls
         ? std::max<std::uint64_t>(arcs, config.max_lamberts - config.max_lamberts / 10)
         : config.max_lamberts;
     const auto used_in_initialization = std::min<std::uint64_t>(config.population_size, initialization_limit / arcs) * arcs;
@@ -63,7 +63,7 @@ ga::GeneticResult run(const problem::Evaluator& evaluator, const ga::GeneticConf
     double previous_fitness = result.history.front().best_fitness;
     for (const auto& row : result.history) {
         require(row.lamberts_used > previous_calls && row.lamberts_used <= config.max_lamberts &&
-                    (config.mode == ga::GeneticMode::memetic ||
+                    (config.mode == ga::GeneticMode::ga_ls ||
                      (row.lamberts_used - previous_calls) % arcs == 0),
                 "Invalid history budget");
         require(std::isfinite(row.best_fitness) && row.best_fitness <= previous_fitness,
@@ -123,17 +123,17 @@ void test_instance(const problem::AsteroidCatalog& catalog, const problem::Missi
     const auto repeated = run(evaluator, config, 40201);
     const auto different = run(evaluator, config, 40202);
     check_reproducibility(first, repeated, different);
-    const ga::GeneticConfig memetic{config.max_lamberts, 10, 1, ga::GeneticMode::memetic};
+    const ga::GeneticConfig ga_ls_config{config.max_lamberts, 10, 1, ga::GeneticMode::ga_ls};
     for (const auto budget : {std::uint64_t{0}, std::uint64_t{arcs - 1}, std::uint64_t{arcs}, std::uint64_t{arcs + 1}}) {
-        run(evaluator, {budget, 10, 1, ga::GeneticMode::memetic}, 42);
+        run(evaluator, {budget, 10, 1, ga::GeneticMode::ga_ls}, 42);
     }
-    const auto hybrid = run(evaluator, memetic, 40201);
-    check_reproducibility(hybrid, run(evaluator, memetic, 40201), run(evaluator, memetic, 40202));
+    const auto hybrid = run(evaluator, ga_ls_config, 40201);
+    check_reproducibility(hybrid, run(evaluator, ga_ls_config, 40201), run(evaluator, ga_ls_config, 40202));
     const auto search_calls = hybrid.periodic_search_calls + hybrid.polishing_calls;
     require(hybrid.periodic_search_calls > 0 && hybrid.polishing_calls > 0 &&
                 search_calls <= hybrid.lamberts_used && (hybrid.lamberts_used - search_calls) % arcs == 0,
             "Missing or inconsistent Lambert accounting for local searches");
-    std::cout << instance.name << " memetic used=" << hybrid.lamberts_used
+    std::cout << instance.name << " ga_ls used=" << hybrid.lamberts_used
               << " periodic=" << hybrid.periodic_search_calls << " polishing=" << hybrid.polishing_calls
               << '\n';
     require(first.immigrants_evaluated > 0, "Immigration was never exercised");
@@ -148,7 +148,7 @@ bool pilot(const problem::AsteroidCatalog& catalog, const problem::MissionInstan
     constexpr std::uint64_t seed = 42;
     const problem::Evaluator evaluator(catalog, instance);
     const auto pure = run(evaluator, {budget}, seed);
-    const auto memetic = run(evaluator, {budget, 60, 25, ga::GeneticMode::memetic}, seed);
+    const auto with_local_search = run(evaluator, {budget, 60, 25, ga::GeneticMode::ga_ls}, seed);
     const auto print = [&](std::string_view mode, const ga::GeneticResult& result) {
         const auto& best = result.best->evaluation();
         std::cout << std::fixed << std::setprecision(6) << std::boolalpha
@@ -159,9 +159,9 @@ bool pilot(const problem::AsteroidCatalog& catalog, const problem::MissionInstan
                   << " polishing=" << result.polishing_calls << '\n';
     };
     print("ga", pure);
-    print("memetic", memetic);
+    print("ga_ls", with_local_search);
     const auto& baseline = pure.best->evaluation();
-    const auto& improved = memetic.best->evaluation();
+    const auto& improved = with_local_search.best->evaluation();
     return improved.fitness < baseline.fitness && improved.raw_dv < baseline.raw_dv &&
            (!baseline.feasible || improved.feasible);
 }
